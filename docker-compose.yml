@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: deltacare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: deltacare
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_INITDB_ARGS: "-c shared_preload_libraries=postgis"
+    ports:
+      - "5432:5432"
+    volumes:
+      - deltacare_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d deltacare"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: deltacare-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - deltacare_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: redis-server --appendonly yes
+
+volumes:
+  deltacare_pg_data:
+    name: deltacare_pg_data
+  deltacare_redis_data:
+    name: deltacare_redis_data
