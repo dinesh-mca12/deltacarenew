@@ -58,7 +58,6 @@
 - [ ] GitHub Secrets configured:
   - [ ] AWS_ACCESS_KEY_ID
   - [ ] AWS_SECRET_ACCESS_KEY
-  - [ ] DOCKER_REGISTRY_URL
 - [ ] GitHub Actions workflows created:
   - [ ] `test.yml` (run tests on PR)
   - [ ] `build.yml` (build on push to main)
@@ -66,19 +65,6 @@
   - [ ] `deploy-prod.yml` (manual trigger to production)
 - [ ] CodePipeline tested end-to-end
 - [ ] Rollback procedure tested
-
-### Container & Registry
-
-- [ ] ECR repositories created:
-  - [ ] deltacare-backend
-  - [ ] deltacare-ai
-- [ ] Dockerfile reviewed + optimized
-  - [ ] Multi-stage builds for smaller images
-  - [ ] Non-root user running application
-  - [ ] Health check endpoint included
-- [ ] Docker Compose tested locally
-- [ ] Images pushed to ECR
-- [ ] Image scanning enabled for vulnerabilities
 
 ### ECS Configuration
 

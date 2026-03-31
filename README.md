@@ -264,8 +264,7 @@ For full schema, see [sql/schema.sql](sql/schema.sql)
 
 ### Infrastructure
 
-- **Containers**: Docker
-- **Orchestration**: AWS ECS / Kubernetes-ready
+- **Deployment**: VM/App Runner
 - **CI/CD**: GitHub Actions
 - **Monitoring**: AWS CloudWatch
 
@@ -273,19 +272,11 @@ For full schema, see [sql/schema.sql](sql/schema.sql)
 
 ## 🚢 Deployment
 
-### Local Docker Compose
-
-```bash
-docker-compose up -d
-```
-
 ### Production (AWS)
 
 ```bash
-# 1. Build & push images
+# 1. Build artifacts
 npm run build
-docker build -t deltacare .
-docker push ACCOUNT.dkr.ecr.REGION.amazonaws.com/deltacare:latest
 
 # 2. Deploy via GitHub Actions (automated)
 # or manually via AWS ECS
@@ -345,7 +336,7 @@ psql deltacare -c "CREATE EXTENSION postgis;"
 **Redis connection refused**
 
 ```bash
-redis-server  # or Docker: docker run -d -p 6379:6379 redis:latest
+redis-server
 ```
 
 **Port 3000 already in use**

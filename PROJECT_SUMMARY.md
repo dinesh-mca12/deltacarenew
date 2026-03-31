@@ -198,7 +198,6 @@ DeltaCare is a production-grade, multi-module government services platform integ
 
 #### **3.1 Infrastructure as Code**
 
-- Docker Compose (structure present, AWS configs pending)
 - Kubernetes manifests (not started)
 - Terraform module for AWS (not started)
 
@@ -279,8 +278,7 @@ DeltaCare is a production-grade, multi-module government services platform integ
 
 | Component     | Technology            | Purpose                          |
 | ------------- | --------------------- | -------------------------------- |
-| Container     | Docker                | Application packaging            |
-| Orchestration | AWS ECS / Kubernetes  | Container workload management    |
+| Orchestration | AWS ECS / Kubernetes  | Workload management              |
 | CI/CD         | GitHub Actions        | Automated testing + deployment   |
 | Database      | AWS RDS PostgreSQL    | Managed database with Multi-AZ   |
 | Cache         | AWS ElastiCache Redis | Managed Redis cluster            |
@@ -795,7 +793,7 @@ Configuration
 ├── jest.config.js              # Jest test runner
 ├── jest.setup.ts               # Jest initialization
 ├── .env.example                # Environment variables
-└── docker-compose.yml          # Local dev infrastructure
+└── .env                        # Local overrides
 ```
 
 ---

@@ -4,24 +4,21 @@
 
 ### ✅ What YOU Need to Install (From Your Side)
 
-| Item               | Version | Status      | Download Link                                              | Instructions                              |
-| ------------------ | ------- | ----------- | ---------------------------------------------------------- | ----------------------------------------- |
-| **Docker Desktop** | Latest  | ⏳ REQUIRED | [Download](https://www.docker.com/products/docker-desktop) | Run installer, enable WSL2, start service |
-| **Node.js**        | 18+ LTS | ⏳ REQUIRED | [Download](https://nodejs.org/)                            | Run installer, check "Add to PATH"        |
-| **Python**         | 3.8+    | ⏳ REQUIRED | [Download](https://www.python.org/downloads/)              | Run installer, check "Add to PATH"        |
-| **Git**            | Latest  | ✅ Optional | [Download](https://git-scm.com/)                           | For version control, optional             |
+| Item        | Version | Status      | Download Link                                 | Instructions                       |
+| ----------- | ------- | ----------- | --------------------------------------------- | ---------------------------------- |
+| **Node.js** | 18+ LTS | ⏳ REQUIRED | [Download](https://nodejs.org/)               | Run installer, check "Add to PATH" |
+| **Python**  | 3.8+    | ⏳ REQUIRED | [Download](https://www.python.org/downloads/) | Run installer, check "Add to PATH" |
+| **Git**     | Latest  | ✅ Optional | [Download](https://git-scm.com/)              | For version control, optional      |
 
 ---
 
 ## ✨ What's ALREADY Configured (Done by Me)
 
-### ✅ Docker Setup
+### ✅ Local Services Setup
 
-- [x] Updated [docker-compose.yml](docker-compose.yml) with PostgreSQL & Redis services
-- [x] PostgreSQL configured with PostGIS extension support
-- [x] Redis configured with persistence
-- [x] Health checks for both services
-- [x] Proper volume management for data persistence
+- [x] PostgreSQL configured for local development
+- [x] Redis configured for local caching and rate limiting
+- [x] Service ports standardized (5432, 6379)
 
 ### ✅ Environment Files
 
@@ -63,34 +60,21 @@
 ### Phase 1: Download Required Software (10 min)
 
 ```
-1. Docker Desktop     → Install & Start
-2. Node.js 18+ LTS   → Install
-3. Python 3.8+       → Install (check "Add to PATH")
+1. Node.js 18+ LTS   → Install
+2. Python 3.8+       → Install (check "Add to PATH")
+3. PostgreSQL        → Install & Start (local service)
+4. Redis             → Install & Start (local service)
 ```
 
 **Verify in PowerShell:**
 
 ```powershell
-docker --version        # Should show: Docker version 24.x.x
 node --version          # Should show: v18.x.x
 npm --version           # Should show: 9.x.x
 python --version        # Should show: 3.x.x
 ```
 
-### Phase 2: Start Docker Services (5 min)
-
-```powershell
-cd d:\deltacarenew
-docker-compose up -d
-```
-
-**Verify:**
-
-```powershell
-docker-compose ps      # Should show both containers with "Up" status
-```
-
-### Phase 3: Install Backend Dependencies (10 min)
+### Phase 2: Install Backend Dependencies (10 min)
 
 ```powershell
 cd d:\deltacarenew
@@ -100,7 +84,7 @@ npm run migrate
 npx prisma db seed
 ```
 
-### Phase 4: Setup Python AI Environment (10 min)
+### Phase 3: Setup Python AI Environment (10 min)
 
 ```powershell
 cd d:\deltacarenew\ai
@@ -109,14 +93,14 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### Phase 5: Install Frontend Dependencies (5 min)
+### Phase 4: Install Frontend Dependencies (5 min)
 
 ```powershell
 cd d:\deltacarenew\frontend
 npm install
 ```
 
-### Phase 6: Start All Services
+### Phase 5: Start All Services
 
 **Terminal 1 - Backend:**
 
@@ -154,7 +138,7 @@ npx prisma studio                    # Opens http://localhost:5555
 Invoke-WebRequest http://localhost:3000/health
 
 # 3. Check Redis
-docker exec deltacare-redis redis-cli ping   # Should return: PONG
+# Use your local Redis CLI or check service status
 
 # 4. Open browser tabs
 # - Frontend:  http://localhost:5173  (Login page)
@@ -168,10 +152,10 @@ docker exec deltacare-redis redis-cli ping   # Should return: PONG
 ```
 DeltaCare Platform (Full-Stack)
 │
-├── 🐘 PostgreSQL (Docker)
+├── 🐘 PostgreSQL (Local)
 │   └── Stores: Users, Emergencies, Services, Cases, etc.
 │
-├── 🔴 Redis (Docker)
+├── 🔴 Redis (Local)
 │   └── Session cache, Rate limiting, Real-time data
 │
 ├── 🟢 Node.js Backend (Port 3000)
@@ -235,26 +219,9 @@ npm run build                 # Build all
 npm run test                  # Run all tests
 ```
 
-### Docker
-
-```powershell
-docker-compose up -d          # Start all services
-docker-compose down           # Stop all services
-docker-compose logs -f        # View logs
-docker-compose ps             # Show status
-```
-
 ---
 
 ## 🐛 Common Issues & Solutions
-
-### "Docker daemon is not running"
-
-```powershell
-# Solution: Start Docker Desktop from Windows Start menu
-# Or from PowerShell:
-Start-Process "C:\Program Files\Docker\Docker\Docker Desktop.exe"
-```
 
 ### "Port 3000 is already in use"
 
@@ -292,34 +259,27 @@ pip install -r requirements.txt
 ### "Database connection refused"
 
 ```powershell
-# Check if PostgreSQL container is running
-docker ps
-
-# If not running, start it
-docker-compose up -d postgres
-
-# Check logs
-docker logs deltacare-postgres
+# Ensure PostgreSQL service is running locally
+# Verify port 5432 is listening
+netstat -ano | findstr :5432
 ```
 
 ### "Redis connection refused"
 
 ```powershell
-# Check Redis container
-docker ps | findstr redis
-
-# Restart if needed
-docker-compose restart redis
+# Ensure Redis service is running locally
+# Verify port 6379 is listening
+netstat -ano | findstr :6379
 ```
 
 ---
 
 ## 🎯 Success Checklist
 
-- [ ] Docker Desktop installed and running
 - [ ] Node.js 18+ installed
 - [ ] Python 3.8+ installed
-- [ ] Docker containers are running (`docker-compose ps`)
+- [ ] PostgreSQL running locally
+- [ ] Redis running locally
 - [ ] Backend dependencies installed (`npm install`)
 - [ ] Prisma generated (`npm run generate`)
 - [ ] Database migrated (`npm run migrate`)
@@ -349,7 +309,7 @@ docker-compose restart redis
 | Step              | Time           | Status      |
 | ----------------- | -------------- | ----------- |
 | Download software | 5-10 min       | YOU DO THIS |
-| Docker setup      | 5 min          | YOU DO THIS |
+| Local services    | 5-10 min       | YOU DO THIS |
 | Backend setup     | 15 min         | Automatic   |
 | Frontend setup    | 5 min          | Automatic   |
 | AI setup          | 10 min         | YOU DO THIS |
@@ -359,16 +319,16 @@ docker-compose restart redis
 
 ## 🎯 Your Responsibility Summary
 
-| Task                   | Time   | Priority    | Notes                    |
-| ---------------------- | ------ | ----------- | ------------------------ |
-| Install Docker Desktop | 5 min  | 🔴 CRITICAL | Must run before starting |
-| Install Node.js 18+    | 5 min  | 🔴 CRITICAL | Check "Add to PATH"      |
-| Install Python 3.8+    | 5 min  | 🔴 CRITICAL | Check "Add to PATH"      |
-| Run docker-compose up  | 5 min  | 🟠 HIGH     | Starts DB & Redis        |
-| Run npm install        | 10 min | 🟠 HIGH     | Root directory           |
-| Setup Python venv      | 10 min | 🟠 HIGH     | For AI service           |
-| Run migrations         | 2 min  | 🟠 HIGH     | Creates DB schema        |
-| Start 3 terminals      | 1 min  | 🟢 MEDIUM   | Ongoing monitoring       |
+| Task                | Time     | Priority    | Notes                 |
+| ------------------- | -------- | ----------- | --------------------- |
+| Install PostgreSQL  | 5-10 min | 🔴 CRITICAL | Required for database |
+| Install Redis       | 5-10 min | 🔴 CRITICAL | Required for caching  |
+| Install Node.js 18+ | 5 min    | 🔴 CRITICAL | Check "Add to PATH"   |
+| Install Python 3.8+ | 5 min    | 🔴 CRITICAL | Check "Add to PATH"   |
+| Run npm install     | 10 min   | 🟠 HIGH     | Root directory        |
+| Setup Python venv   | 10 min   | 🟠 HIGH     | For AI service        |
+| Run migrations      | 2 min    | 🟠 HIGH     | Creates DB schema     |
+| Start 3 terminals   | 1 min    | 🟢 MEDIUM   | Ongoing monitoring    |
 
 ---
 

@@ -34,22 +34,17 @@
             └──────────────┘
 ```
 
-## Backend Deployment on AWS ECS
+## Backend Deployment on AWS
 
-### 1. Create ECR Repository
+### 1. Build Backend Artifacts
 
 ```bash
-# Create repository
-aws ecr create-repository --repository-name deltacare-backend --region us-east-1
-
-# Build and push image
 cd .
-docker build -t deltacare-backend:latest .
-docker tag deltacare-backend:latest 123456789012.dkr.ecr.us-east-1.amazonaws.com/deltacare-backend:latest
-docker push 123456789012.dkr.ecr.us-east-1.amazonaws.com/deltacare-backend:latest
+npm install
+npm run build:backend
 ```
 
-### 2. Create ECS Cluster
+### 2. Create ECS Cluster (or App Runner/EC2)
 
 ```bash
 # Create cluster
@@ -59,52 +54,11 @@ aws ecs create-cluster --cluster-name deltacare-prod
 aws ecs register-task-definition --cli-input-json file://backend-task-definition.json
 ```
 
-**backend-task-definition.json:**
+**Runtime configuration:**
 
-```json
-{
-  "family": "deltacare-backend",
-  "networkMode": "awsvpc",
-  "requiresCompatibilities": ["FARGATE"],
-  "cpu": "512",
-  "memory": "1024",
-  "containerDefinitions": [
-    {
-      "name": "backend",
-      "image": "123456789012.dkr.ecr.us-east-1.amazonaws.com/deltacare-backend:latest",
-      "portMappings": [
-        {
-          "containerPort": 3000,
-          "hostPort": 3000,
-          "protocol": "tcp"
-        }
-      ],
-      "environment": [
-        {
-          "name": "NODE_ENV",
-          "value": "production"
-        },
-        {
-          "name": "DATABASE_URL",
-          "value": "postgresql://..."
-        },
-        {
-          "name": "REDIS_URL",
-          "value": "redis://..."
-        }
-      ],
-      "logConfiguration": {
-        "logDriver": "awslogs",
-        "options": {
-          "awslogs-group": "/ecs/deltacare-backend",
-          "awslogs-region": "us-east-1",
-          "awslogs-stream-prefix": "ecs"
-        }
-      }
-    }
-  ]
-}
-```
+- Set `NODE_ENV=production`
+- Set `DATABASE_URL` and `REDIS_URL`
+- Expose port 3000 for the backend API
 
 ### 3. Create Load Balancer
 
@@ -215,7 +169,6 @@ on:
 
 env:
   AWS_REGION: us-east-1
-  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
 
 jobs:
   build-and-deploy:
@@ -230,20 +183,8 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      - name: Login to ECR
-        run: aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $ECR_REGISTRY
-
-      - name: Build Backend Image
-        run: |
-          docker build -t $ECR_REGISTRY/deltacare-backend:$GITHUB_SHA .
-          docker push $ECR_REGISTRY/deltacare-backend:$GITHUB_SHA
-
-      - name: Update ECS Service
-        run: |
-          aws ecs update-service \
-            --cluster deltacare-prod \
-            --service deltacare-backend-service \
-            --force-new-deployment
+      - name: Build Backend
+        run: npm run build:backend
 
       - name: Build Frontend
         run: npm run build:frontend

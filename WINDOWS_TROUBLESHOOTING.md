@@ -26,37 +26,6 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
 ---
 
-## Docker Socket Error
-
-### ❌ Error
-
-```
-error during connect: This error may indicate that the docker daemon
-is not running: invalid argument
-```
-
-### ✅ Solutions
-
-1. **Start Docker Desktop:**
-   - Open Windows Start menu
-   - Search for "Docker Desktop"
-   - Click to launch
-   - Wait for system tray icon to appear
-
-2. **Check Docker is running:**
-
-   ```powershell
-   docker ps
-   ```
-
-3. **If still not working:**
-   - Right-click Docker icon in taskbar
-   - Select "Restart"
-   - Wait 30 seconds
-   - Try again
-
----
-
 ## Port Already in Use
 
 ### ❌ Error
@@ -99,51 +68,6 @@ netstat -ano | findstr :5173       # Frontend
 netstat -ano | findstr :8000       # AI Service
 netstat -ano | findstr :5432       # PostgreSQL
 netstat -ano | findstr :6379       # Redis
-```
-
----
-
-## WSL2 / Docker Memory Issues
-
-### ❌ Error
-
-```
-ERROR: No space left on device
-or
-Out of memory error
-```
-
-### ✅ Solution
-
-**Check Docker resources:**
-
-```powershell
-# In PowerShell
-docker info | findstr -A 5 "Memory"
-```
-
-**Increase Docker memory:**
-
-1. Open Docker Desktop
-2. Click ⚙️ (Settings)
-3. Go to **Resources** → **Memory**
-4. Increase to at least **4GB**
-5. Apply & Restart
-
-**Clean up Docker:**
-
-```powershell
-# Remove unused containers
-docker container prune -f
-
-# Remove unused images
-docker image prune -f
-
-# Remove unused volumes
-docker volume prune -f
-
-# Full cleanup (WARNING: removes all stopped containers)
-docker system prune -a
 ```
 
 ---
@@ -237,20 +161,12 @@ Client error: ECONNREFUSED
 ### ✅ Solution
 
 ```powershell
-# Check if PostgreSQL container is running
-docker-compose ps
+# Ensure PostgreSQL service is running locally
+# Verify port 5432 is listening
+netstat -ano | findstr :5432
 
-# If not, start it
-docker-compose up -d
-
-# Check logs
-docker logs deltacare-postgres
-
-# If still not working, restart
-docker-compose restart postgres
-
-# Wait for database to start (check for "ready to accept connections")
-docker logs deltacare-postgres | findstr "ready"
+# Check connection with Prisma
+npx prisma db push
 ```
 
 ---
@@ -267,15 +183,11 @@ ECONNREFUSED ERR_REDIS_CONNECTION_REFUSED
 ### ✅ Solution
 
 ```powershell
-# Restart Redis
-docker-compose restart redis
+# Ensure Redis service is running locally
+# Verify port 6379 is listening
+netstat -ano | findstr :6379
 
-# Test connection
-docker exec deltacare-redis redis-cli ping
-# Should return: PONG
-
-# If still not working, check logs
-docker logs deltacare-redis
+# Retry the app after Redis is running
 ```
 
 ---
@@ -436,30 +348,6 @@ npm run generate
 
 ---
 
-## Docker Compose Version Mismatch
-
-### ❌ Error
-
-```
-ERROR: version in "./docker-compose.yml" is invalid
-```
-
-### ✅ Solution
-
-```powershell
-# Update to latest Docker Desktop (includes docker-compose v2)
-docker compose --version
-
-# Use new syntax (without hyphen)
-docker compose up -d      # New
-docker compose ps
-
-# Or downgrade to old version if needed
-docker-compose --version
-```
-
----
-
 ## Prisma Studio Won't Open
 
 ### ❌ Error
@@ -546,9 +434,9 @@ where node
 where python
 # Should show: C:\Users\YourUser\AppData\Local\Programs\Python\Python3.x\python.exe
 
-# Check Docker
-where docker
-# Should show: C:\Program Files\Docker\Docker\resources\bin\docker.exe
+# Check Git
+where git
+# Should show: C:\Program Files\Git\bin\git.exe
 ```
 
 If any are missing, that tool isn't in PATH - reinstall and check "Add to PATH"
@@ -592,9 +480,6 @@ npx prisma db seed      # Run prisma/seed.ts
 # Run the verification script
 python verify_setup.py
 
-# Check all logs
-docker-compose logs -f
-
 # Show current environment
 echo $env:PATH
 echo $env:NODE_ENV
@@ -609,12 +494,6 @@ npm config list
 
 ```powershell
 # THIS DELETES EVERYTHING - BACKUP FIRST!
-
-# Stop Docker
-docker-compose down -v
-
-# Remove all Docker containers/images/volumes
-docker system prune -a --volumes
 
 # Remove node_modules and lock files
 rm -r node_modules
